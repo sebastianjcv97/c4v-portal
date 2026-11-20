@@ -373,6 +373,8 @@ a.res-item:focus-visible{ outline-offset:-3px; }
 .sug-titulo{ font-size:var(--t-sm); font-weight:700; }
 .sug-pie{ font-size:var(--t-xs); color:var(--grafito); margin-left:auto; }
 .sug-vacio{ padding:10px 12px; font-size:var(--t-sm); color:var(--grafito); }
+.sug-viejo{ border-top:1px solid var(--regla); }
+.sug-viejo .sug-titulo{ padding:10px 12px 0; }
 .candidatos{ list-style:none; margin:0; padding:0; }
 .candidato{ padding:10px 12px; border-top:1px solid var(--regla); }
 .candidato:first-child{ border-top:0; }

@@ -938,7 +938,27 @@
         sug.buscado_en ? el('p', { class: 'sug-pie', title: fechaHora(sug.buscado_en) }, 'Buscado ' + hace(sug.buscado_en)) : null),
       cands.length
         ? el('ul', { class: 'candidatos' }, cands.map(function (c) { return el('li', { class: 'candidato' }, fichaCliente(c)); }))
-        : el('p', { class: 'sug-vacio' }, 'Prueba con “Buscar de nuevo”, que también busca en Odoo, o busca el cliente por nombre o documento al aprobar.'));
+        : el('p', { class: 'sug-vacio' }, 'Prueba con “Buscar de nuevo”, que también busca en Odoo, o busca el cliente por nombre o documento al aprobar.'),
+      bloqueOdooViejo(sug));
+  }
+
+  /* La persona no está en el Odoo actual pero sí en los Odoo antiguos (copia de consulta). Solo avisa:
+     no es prueba de compra ni da acceso. Para darle acceso completo hay que cargarla en el Odoo actual. */
+  function bloqueOdooViejo(sug) {
+    const viejos = arr(sug && sug.odoo_viejo);
+    if (!viejos.length) return null;
+    return el('div', { class: 'sug-viejo' },
+      el('p', { class: 'sug-titulo' }, viejos.length === 1 ? 'También está en el Odoo viejo' : 'También aparecen en el Odoo viejo'),
+      el('ul', { class: 'candidatos' }, viejos.map(function (v) {
+        const cels = arr(v.celulares);
+        return el('li', { class: 'candidato' }, frag(
+          el('span', { class: 'cand-cab' }, el('span', { class: 'cand-nombre' }, v.nombre || 'Sin nombre'),
+            el('span', { class: 'chips' }, v.via === 'celular' ? chip('Mismo celular', 'info') : chip('Mismo nombre'), chip('Odoo viejo ' + (v.pais || '')))),
+          el('span', { class: 'linea-meta' },
+            meta('Empresa', arr(v.empresas).join(', ')),
+            meta(cels.length === 1 ? 'Celular' : 'Celulares', cels.join(', ')))));
+      })),
+      el('p', { class: 'sug-vacio' }, 'Existe allí, pero no en el Odoo actual, y el Odoo viejo no prueba que compró. Para darle acceso completo, pídele a Michael (sesión «Michael_mvo APP») que lo cargue en Odoo; mientras tanto, «Acceso por 7 días» (elige 30 en la ventana).'));
   }
 
   async function buscarDeNuevo(s, boton) {
