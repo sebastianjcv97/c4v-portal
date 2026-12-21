@@ -136,7 +136,7 @@
           </div>
 
           <h1 id="gateSolTitulo" tabindex="-1">Pide acceso</h1>
-          <p class="gate-sub">Cuéntanos de qué compra se trata. Lo revisamos y te avisamos.</p>
+          <p class="gate-sub">Cuéntanos de qué compra se trata. Si los datos coinciden, entras al momento; si no, lo revisamos y te avisamos.</p>
 
           <div class="gate-tel-fijo">
             <p><span>Tu celular</span> <strong id="gateSolTel"></strong></p>
@@ -152,7 +152,7 @@
 
             <div class="gate-campo">
               <label for="gateSolComprador">¿A nombre de quién se hizo la compra?</label>
-              <p class="gate-ayuda" id="gateSolCompradorAyuda">Puede ser tu nombre, el de tu esposo o esposa, o el de tu empresa. Así encontramos tu compra más rápido.</p>
+              <p class="gate-ayuda" id="gateSolCompradorAyuda">Puede ser tu nombre, el de tu esposo o esposa, o el de tu empresa. Escríbelo completo, como figura en tu cotización o factura.</p>
               <input class="gate-input" id="gateSolComprador" type="text" autocomplete="off" autocapitalize="words" maxlength="120" required aria-describedby="gateSolCompradorAyuda" />
               <p class="gate-campo-error" id="gateSolCompradorError" hidden></p>
             </div>
@@ -189,7 +189,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
           </div>
           <h1 id="gateSolOkTitulo" tabindex="-1">Recibimos tu solicitud.</h1>
-          <p class="gate-sub">Nuestro equipo la revisa y te escribe al <strong class="gate-num" id="gateSolOkTel"></strong>, normalmente en un día hábil.</p>
+          <p class="gate-sub" id="gateSolOkPendiente">Nuestro equipo la revisa y te escribe al <strong class="gate-num" id="gateSolOkTel"></strong>, normalmente en un día hábil.</p>
+          <p class="gate-sub" id="gateSolOkAprobada" hidden>Encontramos tu compra. Pide tu código y entra con el <strong class="gate-num" id="gateSolOkTel2"></strong>.</p>
+          <button type="button" class="btn primary gate-btn" id="gateSolEntrar" hidden>Pedir mi código</button>
           <button type="button" class="btn gate-sec" id="gateSolVolver">Volver al inicio</button>
         </div>
       </section>
@@ -252,6 +254,6 @@
   <script src="js/data.js?v=20260929b"></script>
   <script src="js/calculadora.js?v=20260929b"></script>
   <script src="js/disenos.js?v=20260929b"></script>
-  <script src="js/app.js?v=20261221b"></script>
+  <script src="js/app.js?v=20261221c"></script>
 </body>
 </html>

@@ -2548,7 +2548,12 @@ function initGate(enlaceTok) {
     const r = await apiAcceso('/api/acceso/solicitar', datos);
     ocupado(solBtn, false);
     if (r.json.ok) {
-      $('#gateSolOkTel').textContent = telLegible(acceso.pais, acceso.telefono);
+      // Si la compra y el nombre coinciden, el servidor la aprueba al momento.
+      const yaPuede = r.json.aprobada === true;
+      $('#gateSolOkTel').textContent = $('#gateSolOkTel2').textContent = telLegible(acceso.pais, acceso.telefono);
+      $('#gateSolOkTitulo').textContent = yaPuede ? '¡Listo! Ya puedes entrar.' : 'Recibimos tu solicitud.';
+      $('#gateSolOkPendiente').hidden = yaPuede;
+      $('#gateSolOkAprobada').hidden = $('#gateSolEntrar').hidden = !yaPuede;
       solPedir.hidden = true; solOk.hidden = false;
       gate.scrollTop = 0;
       setTimeout(() => $('#gateSolOkTitulo').focus(), 60);
@@ -2559,6 +2564,14 @@ function initGate(enlaceTok) {
       r.json.motivo === 'red' ? RED
       : (r.json.motivo === 'limite' || r.status === 429) ? 'Enviaste varias solicitudes seguidas. Espera unos minutos y vuelve a intentarlo.'
       : `No pudimos enviar tu solicitud. Vuelve a intentarlo o ${waAyuda('Hola, quiero pedir acceso a la Central de Postventa C4V.', 'escríbenos por WhatsApp')}.`);
+  };
+
+  // Aprobada al momento: vuelve al paso del celular (que sigue escrito) y pide el código.
+  $('#gateSolEntrar').onclick = () => {
+    solForm.reset();
+    quitarNoEsta();
+    irA('tel', telInp);
+    telForm.requestSubmit();
   };
 
   $('#gateSolVolver').onclick = () => {

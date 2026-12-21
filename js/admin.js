@@ -631,9 +631,11 @@
   }
   function chip(texto, tipo) { return el('span', { class: 'chip' + (tipo ? ' chip-' + tipo : '') }, texto); }
   function meta(etiqueta, valor) { return valor ? el('span', null, etiqueta + ' ', el('b', null, valor)) : null; }
+  // 'automatico' = se aprobó sola porque coincidieron la compra y el nombre del comprador.
+  function nombreRevisor(n) { return n === 'automatico' ? 'la app (coincidieron compra y nombre)' : n; }
   function quien(nombre, cuando) {
     const partes = [];
-    if (nombre) partes.push(nombre);
+    if (nombre) partes.push(nombreRevisor(nombre));
     if (cuando) partes.push(fechaHora(cuando));
     return partes.join(', ');
   }
@@ -957,7 +959,7 @@
     if (s.estado === 'pendiente') return null;
     const verbo = s.estado === 'aprobada' ? 'Aprobada' : s.estado === 'rechazada' ? 'Rechazada' : 'Resuelta';
     return el('div', { class: 'linea-meta' },
-      el('span', null, verbo + (s.revisado_por ? ' por ' : ''), s.revisado_por ? el('b', null, s.revisado_por) : null,
+      el('span', null, verbo + (s.revisado_por ? ' por ' : ''), s.revisado_por ? el('b', null, nombreRevisor(s.revisado_por)) : null,
         s.resuelto_en ? ', ' + fechaHora(s.resuelto_en) : ''),
       s.estado === 'aprobada' && s.cliente_nombre ? meta('Vinculada a', s.cliente_nombre) : null,
       s.nota ? meta('Nota:', s.nota) : null);
