@@ -2250,7 +2250,10 @@ function initGate() {
       case 'datos_invalidos': return 'Revisa el número: parece que le falta o le sobra un dígito.';
       case 'espera': return `Ya te enviamos un código hace un momento. Espera ${Number(j.espera_s) || 30} segundos para pedir otro.`;
       case 'limite': return 'Pediste varios códigos seguidos. Espera unos minutos y vuelve a intentarlo.';
-      case 'fallo_envio': return 'No pudimos enviarte el SMS en este momento. Vuelve a intentarlo en un minuto.';
+      // sms_bloqueado: el operador/Twilio no deja llegar el SMS a este número (pasó en Bolivia, 14-19 dic 2026).
+      // Reintentar no sirve; hay que sacarlo del callejón cuanto antes por WhatsApp, donde SÍ lo atiende una persona.
+      case 'sms_bloqueado': return `No pudimos enviar el código por SMS a este número, y volver a intentarlo no lo arregla. ${waAyuda('Hola, quiero entrar a mi Central de Postventa C4V y no me llega el código por SMS.')} y te ayudamos a entrar.`;
+      case 'fallo_envio': return `No pudimos enviarte el SMS en este momento. Espera unos minutos y vuelve a intentarlo. Si sigue igual, ${waAyuda('Hola, quiero entrar a mi Central de Postventa C4V y no me llega el código.', 'escríbenos por WhatsApp')}.`;
       case 'no_configurado': return `Por ahora no podemos enviar el código por SMS. ${waAyuda('Hola, quiero entrar a mi Central de Postventa C4V y no me llega el código.')} y te ayudamos a entrar.`;
       case 'no_encontrado': return 'Este número no está en nuestra lista de clientes.';
       case 'red': return RED;

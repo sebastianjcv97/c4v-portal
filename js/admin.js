@@ -94,13 +94,13 @@
   const RESULTADOS = {
     ok: 'Correcto', denegado: 'Denegado', no_encontrado: 'No encontrado', limite: 'Límite', error: 'Error', fallido: 'Falló',
     codigo_enviado_sms: 'Código enviado por SMS', telefono_no_encontrado: 'Número no registrado', telefono_compartido: 'Número en dos fichas',
-    envio_sms_fallo: 'El SMS no salió', incorrecto: 'Código incorrecto', vencido: 'Código vencido', usado: 'Código ya usado',
+    envio_sms_fallo: 'El SMS no salió', region_sin_permiso: 'Aviso no entregado (país sin permiso en Twilio)', no_entregado: 'Aviso no entregado', incorrecto: 'Código incorrecto', vencido: 'Código vencido', usado: 'Código ya usado',
     bloqueado: 'Bloqueado', espera: 'Pidió otro código muy rápido', sin_acceso: 'Número sin acceso',
     limite_numero: 'Tope de códigos del número', servicio: 'Twilio no respondió', sin_correo_robot: 'Registrada sin correo (robot)',
     creada: 'Solicitud creada', descartada_robot: 'Descartada (robot)', descartada_tope_numero: 'Descartada (ya tenía 3 pendientes)',
     descartada_tope_diario: 'Descartada (tope del día)'
   };
-  const RESULTADOS_MALOS = { denegado: 1, error: 1, fallido: 1, limite: 1, limite_numero: 1, servicio: 1, envio_sms_fallo: 1, bloqueado: 1, incorrecto: 1, sin_acceso: 1 };
+  const RESULTADOS_MALOS = { denegado: 1, error: 1, fallido: 1, limite: 1, limite_numero: 1, servicio: 1, envio_sms_fallo: 1, region_sin_permiso: 1, no_entregado: 1, bloqueado: 1, incorrecto: 1, sin_acceso: 1 };
 
   const MENSAJES_HTTP = {
     400: 'Revisa los datos e intenta de nuevo.',
@@ -1016,6 +1016,7 @@
   function textoSms(sms) {
     if (sms && sms.enviado) return 'Le enviamos un SMS avisándole.';
     if (sms && sms.motivo === 'sin_configurar') return 'El SMS de aviso todavía no está activado: avísale por WhatsApp.';
+    if (sms && sms.motivo === 'region_sin_permiso') return 'El SMS de aviso NO llegó: Twilio no tiene activado enviar SMS a ese país (Messaging > Geo Permissions). Avísale por WhatsApp.';
     return 'No salió el SMS de aviso: avísale por WhatsApp.';
   }
   function hastaTxt(acceso) {
