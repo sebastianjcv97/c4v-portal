@@ -1923,6 +1923,8 @@ function render(route) {
 const currentRoute = () => (location.hash.replace('#/', '') || 'inicio');
 // Al navegar (no en cada render(), que también refresca datos) el foco va a la pantalla nueva.
 window.addEventListener('hashchange', () => {
+  // Con la app ya abierta, tocar un enlace de ingreso solo cambia el #: se recarga para atenderlo.
+  if (location.hash.startsWith('#entrar=')) return location.reload();
   render(currentRoute());
   const h = view.querySelector('.pag-title');
   const destino = h && h.offsetParent ? h : view;
@@ -2157,7 +2159,16 @@ function limpiarError(campo, caja) {
   }
 }
 
-function initGate() {
+/* Enlace de un toque: …/#entrar=<43 caracteres>. Va tras el # para que no llegue
+   al servidor ni a la vista previa de WhatsApp, y se quita de la barra al leerlo. */
+function tomarEnlace() {
+  const m = location.hash.match(/^#entrar=([A-Za-z0-9_-]{43})$/);
+  if (!m) return null;
+  history.replaceState(null, '', location.pathname + location.search);
+  return m[1];
+}
+
+function initGate(enlaceTok) {
   const gate = $('#gate');
   const paisesBox = $('#gatePaises');
   const paises = CFG.paises || [];
@@ -2176,7 +2187,7 @@ function initGate() {
     referencia: [$('#gateSolRef'), $('#gateSolRefError')],
     comentario: [$('#gateSolCom'), $('#gateSolComError')]
   };
-  const pasos = { tel: $('#gatePasoTel'), cod: $('#gatePasoCod'), solicitud: $('#gatePasoSolicitud') };
+  const pasos = { tel: $('#gatePasoTel'), cod: $('#gatePasoCod'), solicitud: $('#gatePasoSolicitud'), enlace: $('#gatePasoEnlace') };
   let ultimoProbado = '';   // el último código enviado a revisar (no se reintenta solo)
 
   // ---- País: botones con patrón ARIA de radiogroup ----
@@ -2213,10 +2224,12 @@ function initGate() {
   $('#gateWa').href = waLink('Hola, quiero entrar a mi Central de Postventa C4V pero no puedo.');
 
   // ---- Utilidades de pantalla ----
+  // El pie genérico «¿No puedes entrar?» se esconde cuando ya está la ayuda del código.
+  const pieAyuda = (ocultar) => { const p = $('#gateWa')?.closest('p'); if (p) p.hidden = Boolean(ocultar); };
   function irA(paso, foco) {
     acceso.paso = paso;
-    Object.entries(pasos).forEach(([k, el]) => { el.hidden = k !== paso; });
-    if (paso !== 'cod') pararReloj();
+    Object.entries(pasos).forEach(([k, el]) => { if (el) el.hidden = k !== paso; });
+    if (paso !== 'cod') { pararReloj(); pieAyuda(false); }
     gate.scrollTop = 0;
     if (foco) setTimeout(() => foco.focus(), 60);
   }
@@ -2292,6 +2305,9 @@ function initGate() {
     const pintar = () => {
       reenviar.disabled = quedan > 0;
       reenviar.textContent = quedan > 0 ? `Reenviar código en ${quedan} s` : 'Reenviar código';
+      const ayuda = $('#gateCodAyuda');
+      if (ayuda) ayuda.hidden = quedan > 0 || acceso.solicitud === 'DEMO';
+      pieAyuda(ayuda && !ayuda.hidden);
     };
     pintar();
     if (!quedan) return;
@@ -2339,6 +2355,8 @@ function initGate() {
     limpiarError(codInp, codErr);
     codEstado.textContent = '';
     $('#gateDemo').hidden = !demo;
+    const waCod = $('#gateCodWa');
+    if (waCod) waCod.href = waLink(`Hola, no me llega el código para entrar a mi Central de Postventa C4V. Mi celular termina en ${acceso.pista}.`);
     arrancarReloj(j.reenviar_en_s ?? 30);
     irA('cod', codInp);
   }
@@ -2550,7 +2568,33 @@ function initGate() {
     irA('tel', paisesBox.querySelector('[aria-checked="true"]') || telInp);
   };
 
-  irA('tel');
+  // ==== Enlace de un toque ====
+  const enlaceBtn = $('#gateEnlaceEntrar'), enlaceErr = $('#gateEnlaceError'), enlaceOtro = $('#gateEnlaceOtro');
+  if (enlaceBtn) {
+    enlaceBtn.onclick = async () => {
+      if (enlaceBtn.disabled) return;
+      limpiarError(null, enlaceErr);
+      ocupado(enlaceBtn, true, 'Entrando…');
+      const r = await apiAcceso('/api/acceso/enlace', { token: enlaceTok, acepta_datos: true });
+      ocupado(enlaceBtn, false);
+      if (r.json.ok && r.json.token) {
+        guardarSesion({ token: r.json.token, pais: r.json.cliente?.pais || pais });
+        state.acceso = r.json.acceso || null;
+        entrar(inyectarCliente(r.json.cliente, r.json.maquinas));
+        return;
+      }
+      if (r.json.motivo === 'red' || r.json.motivo === 'servicio') return mostrarError(enlaceErr, null, RED);
+      if (r.json.motivo === 'limite') return mostrarError(enlaceErr, null, 'Demasiados intentos. Espera unos minutos.');
+      // Quien ya entró antes en este teléfono y vuelve a tocar el mismo enlace, pasa con su sesión.
+      if (leerSesion()?.t) return location.reload();
+      enlaceBtn.hidden = true;
+      mostrarError(enlaceErr, null, `Este enlace ya se usó o venció. Entra con tu celular o ${waAyuda('Hola, mi enlace para entrar a la Central de Postventa ya no funciona. ¿Me mandan otro?', 'pídenos uno nuevo')}.`);
+      enlaceOtro.hidden = false;
+    };
+    enlaceOtro.onclick = () => irA('tel', telInp);
+  }
+
+  irA(enlaceTok && enlaceBtn ? 'enlace' : 'tel');
   gate.hidden = false; $('#app').hidden = true;
 }
 
@@ -3838,7 +3882,9 @@ async function init() {
   $('#logoutBtn').onclick = () => { borrarSesion(); location.reload(); };
   initAgente();
   pintarPieLegal();
-  initGate();
+  const enlaceTok = tomarEnlace();
+  initGate(enlaceTok);
+  if (enlaceTok) return;   // primero el enlace: la sesión guardada no debe saltárselo
 
   // Sesión recordada: entra directo con el token firmado, sin pedir código otra vez.
   // Si el token venció o el servidor lo rechaza, se queda en el gate sin ruido.

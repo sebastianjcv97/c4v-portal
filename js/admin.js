@@ -747,11 +747,41 @@
     return b;
   }
 
+  /* Enlace de un toque para quien no recibe el SMS. Se crea al pulsar (vale 24 h,
+     una vez) y se manda por WhatsApp al mismo celular que tiene el acceso. */
+  function botonEnlace(e164, nombreDe) {
+    const caja = el('div', { class: 'acciones' });
+    const error = el('p', { class: 'error', role: 'alert', hidden: true });
+    const b = el('button', { class: 'btn', type: 'button' }, 'Crear enlace para entrar');
+    b.addEventListener('click', async function () {
+      ocultar(error);
+      await ocupado(b, 'Creando…', async function () {
+        try {
+          const r = await api('POST', '/api/admin/enlace', { telefono_e164: e164 });
+          const quienEs = String(nombreDe || r.nombre || '').trim().split(/\s+/)[0];
+          const texto = 'Hola' + (quienEs ? ' ' + quienEs : '') + ', te saludamos de C4V Laser. Toca este enlace para entrar a tu Central de Postventa, sin código: ' +
+            r.url + ' (sirve una sola vez y vence en ' + r.horas + ' horas; no lo reenvíes).';
+          const wa = waDeTelefono(r.telefono_e164);
+          const url = wa ? urlSegura(wa + '?text=' + enc(texto), PREFIJO_WA) : null;
+          // Solo por WhatsApp y al número del acceso: así quien lo recibe prueba que tiene ese celular.
+          if (!url) return mostrarError(error, 'Ese número no sirve para WhatsApp.');
+          caja.replaceChildren(enlace(url, 'Enviar enlace por WhatsApp', 'btn btn-wa'));
+        } catch (err) { mostrarError(error, err); }
+      });
+    });
+    caja.append(b, error);
+    return caja;
+  }
+
   /* Resultado de una acción, con el mensaje listo para enviar a la persona. */
   function vistaResultado(o) {
     const cont = el('div', { class: 'resultado' });
     cont.appendChild(el('p', { class: 'resultado-ok' }, o.mensaje));
     if (o.extra) cont.appendChild(o.extra);
+    if (o.telefono) {
+      cont.appendChild(el('p', { class: 'ayuda' }, 'Para que entre sin esperar el SMS, mándale un enlace directo:'));
+      cont.appendChild(botonEnlace(o.telefono, o.nombre));
+    }
     const acciones = el('div', { class: 'dlg-acciones' });
     const aviso = o.aviso;
     if (aviso && typeof aviso.texto === 'string' && aviso.texto) {
@@ -1085,6 +1115,7 @@
           vistaResultado({
             titulo: r.acceso && r.acceso.vence_en ? 'Acceso temporal aprobado' : 'Acceso aprobado',
             mensaje: conPunto((s.nombre || 'La persona') + ' ya puede entrar al portal con su celular y ver la ficha de ' + ((c && c.nombre) || (r.acceso && r.acceso.cliente_nombre) || 'ese cliente') + hastaTxt(r.acceso)) + ' ' + textoSms(r.sms),
+            telefono: (r.acceso && r.acceso.telefono_e164) || s.telefono_e164, nombre: s.nombre,
             aviso: r.aviso
           });
           trasCambio();
@@ -1163,7 +1194,8 @@
         ['Envíos fallidos', c.fallos ? numero(c.fallos) : null],
         ['Códigos enviados', c.codigos ? numero(c.codigos) : null]
       ]),
-      url ? el('div', { class: 'acciones' }, enlace(url, 'Escribir por WhatsApp', 'btn btn-wa', 'Escribir por WhatsApp a ' + (c.nombre || c.telefono))) : null));
+      c.telefono ? botonEnlace(c.telefono, c.nombre) : null,
+      url ? el('div', { class: 'acciones' }, enlace(url, 'Escribir por WhatsApp', 'btn', 'Escribir por WhatsApp a ' + (c.nombre || c.telefono))) : null));
     return li;
   }
 
@@ -1220,6 +1252,7 @@
     ]);
     const acciones = activo
       ? el('div', { class: 'acciones' },
+        a.telefono_e164 ? botonEnlace(a.telefono_e164, a.nombre) : null,
         el('button', { class: 'btn btn-peligro', type: 'button', on: { click: function () { dialogoRevocar(a); } } }, 'Revocar'))
       : null;
     li.appendChild(el('div', { class: 'fila-cuerpo' }, izq, acciones));
@@ -1318,6 +1351,7 @@
           vistaResultado({
             titulo: 'Acceso creado',
             mensaje: conPunto(nombre.valor() + ' ya puede entrar al portal con el ' + numeroTxt + ' y ver la ficha de ' + ((c && c.nombre) || (r.acceso && r.acceso.cliente_nombre) || 'ese cliente') + hastaTxt(r.acceso)) + ' ' + textoSms(r.sms),
+            telefono: r.acceso && r.acceso.telefono_e164, nombre: nombre.valor(),
             aviso: r.aviso
           });
           trasCambio();

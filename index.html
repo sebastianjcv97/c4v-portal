@@ -114,6 +114,18 @@
           <button type="button" class="gate-link" id="gateReenviar">Reenviar código</button>
           <button type="button" class="gate-link" id="gateCambiar">Cambiar número</button>
         </div>
+        <!-- Aparece cuando ya se puede reenviar: hay operadoras que no entregan el SMS. -->
+        <p class="gate-foot" id="gateCodAyuda" hidden>¿No te llega? <a id="gateCodWa" href="#" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y te mandamos un enlace para entrar sin código.</p>
+      </section>
+
+      <!-- ---------- Enlace de un toque (lo manda el equipo por WhatsApp) ---------- -->
+      <section id="gatePasoEnlace" aria-labelledby="gateEnlaceTitulo" hidden>
+        <h1 id="gateEnlaceTitulo" tabindex="-1">Entra a tu Central de Postventa</h1>
+        <p class="gate-sub">Este es tu enlace de ingreso: no necesitas código.</p>
+        <p class="gate-foot">Al entrar aceptas los <a href="terminos.html" target="_blank" rel="noopener">Términos de Uso</a> y la <a href="privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</p>
+        <button type="button" class="btn primary gate-btn" id="gateEnlaceEntrar">Entrar</button>
+        <div class="gate-error" id="gateEnlaceError" role="alert" hidden></div>
+        <button type="button" class="btn gate-sec" id="gateEnlaceOtro" hidden>Entrar con mi celular</button>
       </section>
 
       <!-- ---------- 3. Pide acceso (el número no está en la lista) ---------- -->
@@ -240,6 +252,6 @@
   <script src="js/data.js?v=20260929b"></script>
   <script src="js/calculadora.js?v=20260929b"></script>
   <script src="js/disenos.js?v=20260929b"></script>
-  <script src="js/app.js?v=20261219a"></script>
+  <script src="js/app.js?v=20261221b"></script>
 </body>
 </html>
