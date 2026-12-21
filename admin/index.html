@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700;800&family=Roboto:wght@400;500;700&display=swap" />
 <link rel="stylesheet" href="/css/admin.css?v=20260925c" />
 <script src="/js/config.js?v=20260925c" defer></script>
-<script src="/js/admin.js?v=20261219a" defer></script>
+<script src="/js/admin.js?v=20261221a" defer></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -116,6 +116,7 @@
 
     <nav class="pestanas" aria-label="Secciones del panel">
       <a href="#solicitudes" data-tab="solicitudes">Solicitudes <span class="contador" id="contSolicitudes" hidden></span></a>
+      <a href="#sinentrar" data-tab="sinentrar"><span class="solo-ancho">No pudieron entrar</span><span class="solo-angosto">Sin entrar</span> <span class="contador contador-urgente" id="contSinEntrar" hidden></span></a>
       <a href="#accesos" data-tab="accesos">Accesos</a>
       <a href="#clientes" data-tab="clientes">Clientes</a>
       <a href="#tickets" data-tab="tickets">Tickets</a>
@@ -144,6 +145,19 @@
         </div>
         <div class="lista-info" id="infoSolicitudes" role="status" aria-live="polite"></div>
         <ol class="filas" id="listaSolicitudes"></ol>
+      </section>
+
+      <!-- ---------- No pudieron entrar ---------- -->
+      <section class="hoja" data-panel="sinentrar" aria-labelledby="hSinEntrar" hidden>
+        <div class="hoja-cab">
+          <h2 id="hSinEntrar" tabindex="-1">No pudieron entrar</h2>
+          <p class="hoja-nota">Clientes de los últimos 14 días que pidieron su código y siguen sin entrar. Primero los que no recibieron el SMS: escríbeles.</p>
+        </div>
+        <div class="herramientas">
+          <button class="btn btn-chico" type="button" data-recargar="sinentrar">Actualizar</button>
+        </div>
+        <div class="lista-info" id="infoSinEntrar" role="status" aria-live="polite"></div>
+        <ol class="filas" id="listaSinEntrar"></ol>
       </section>
 
       <!-- ---------- Accesos ---------- -->

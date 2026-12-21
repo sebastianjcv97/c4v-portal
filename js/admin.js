@@ -122,6 +122,7 @@
     resSeq: 0,
     sol: { estado: 'pendiente', lista: [], seq: 0 },
     acc: { estado: 'activos', lista: [], seq: 0 },
+    se: { seq: 0 },
     cli: { q: '', solo: false, seq: 0, buscado: false },
     tk: { vista: 'abiertos', equipo: '', seq: 0 },
     rec: { estado: 'pendientes', seq: 0 },
@@ -487,6 +488,7 @@
   /* ================= Panel y pestañas ================= */
   const TABS = {
     solicitudes: { titulo: 'Solicitudes', cargar: cargarSolicitudes },
+    sinentrar: { titulo: 'No pudieron entrar', cargar: cargarSinEntrar },
     accesos: { titulo: 'Accesos', cargar: cargarAccesos },
     clientes: { titulo: 'Clientes', cargar: cargarClientes },
     tickets: { titulo: 'Tickets', cargar: cargarTickets },
@@ -590,6 +592,10 @@
     const cs = $('#contSolicitudes');
     cs.hidden = sol <= 0;
     cs.replaceChildren(fNum.format(sol), el('span', { class: 'sr' }, sol === 1 ? ' pendiente' : ' pendientes'));
+    const sinSms = Number(r.sin_sms) || 0;
+    const ce = $('#contSinEntrar');
+    ce.hidden = sinSms <= 0;
+    ce.replaceChildren(fNum.format(sinSms), el('span', { class: 'sr' }, ' sin recibir el SMS'));
     const cr = $('#contReclamos');
     cr.hidden = venc <= 0;
     cr.replaceChildren(fNum.format(venc), el('span', { class: 'sr' }, venc === 1 ? ' vencido' : ' vencidos'));
@@ -1118,6 +1124,47 @@
       });
     });
     abrirDialogo('Rechazar solicitud', form);
+  }
+
+  /* ================= No pudieron entrar ================= */
+  async function cargarSinEntrar() {
+    const st = S.se;
+    const n = ++st.seq;
+    const lista = $('#listaSinEntrar');
+    const info = $('#infoSinEntrar');
+    listaOcupada(lista, info);
+    try {
+      const r = await api('GET', '/api/admin/sin-entrar');
+      if (n !== st.seq) return;
+      const casos = arr(r.casos);
+      lista.replaceChildren.apply(lista, casos.map(filaSinEntrar));
+      if (!casos.length) infoTexto(info, 'Todos los que pidieron un código lograron entrar.', true);
+      else infoTexto(info, pl(casos.length, 'persona sin entrar', 'personas sin entrar'));
+    } catch (err) {
+      if (n === st.seq) infoError(info, err, cargarSinEntrar);
+    } finally {
+      if (n === st.seq) listaLista(lista);
+    }
+  }
+
+  function filaSinEntrar(c) {
+    const sinSms = c.motivo === 'sms_no_salio';
+    const li = el('li', { class: 'fila' });
+    li.appendChild(el('div', { class: 'fila-cab' },
+      el('h3', { class: 'fila-titulo' }, c.nombre || 'Sin ficha'),
+      chip(sinSms ? 'El SMS no salió' : 'Recibió el código y no entró'),
+      el('span', { class: 'fila-fecha', title: fechaHora(c.ultimo) }, 'Último intento ' + hace(c.ultimo))));
+    const wa = waDeTelefono(c.telefono);
+    const saludo = 'Hola, te saludamos de C4V Laser. Vimos que no pudiste entrar a tu Central de Postventa. ¿Te ayudamos?';
+    const url = wa ? urlSegura(wa + '?text=' + enc(saludo), PREFIJO_WA) : null;
+    li.appendChild(el('div', { class: 'fila-cuerpo' },
+      pares([
+        ['Celular', c.telefono || c.numero],
+        ['Envíos fallidos', c.fallos ? numero(c.fallos) : null],
+        ['Códigos enviados', c.codigos ? numero(c.codigos) : null]
+      ]),
+      url ? el('div', { class: 'acciones' }, enlace(url, 'Escribir por WhatsApp', 'btn btn-wa', 'Escribir por WhatsApp a ' + (c.nombre || c.telefono))) : null));
+    return li;
   }
 
   /* ================= Accesos ================= */
